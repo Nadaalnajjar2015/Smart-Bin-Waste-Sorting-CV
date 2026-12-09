@@ -1,0 +1,5 @@
+model,accuracy,macro precision,macro recall,macro F1,parameters
+HSV+HOG+SVM,0.734,0.767,0.698,0.72,—
+SimpleCNN (scratch),0.729,0.716,0.749,0.717,"390,918"
+ResNet-18 (fine-tuned),0.945,0.952,0.947,0.949,"11,179,590"
+MobileNetV3-L (fine-tuned),0.913,0.915,0.907,0.91,"4,209,718"

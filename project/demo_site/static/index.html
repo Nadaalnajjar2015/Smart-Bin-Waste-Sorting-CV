@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Waste Sorting</title>
+<meta name="description" content="Live demonstration of a CNN waste-sorting pipeline — Computer Vision 0135326, Al-Zaytoonah University of Jordan">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M10 12h12l-1.2 12.5a1.5 1.5 0 0 1-1.5 1.5h-6.6a1.5 1.5 0 0 1-1.5-1.5z M13 9h6v2h-6z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top"><span class="logo" aria-hidden="true"></span>Smart Waste Sorting</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button>
+    <nav id="nav">
+      <a href="#overview">Overview</a><a href="#how">How it works</a><a href="#demo" class="nav-cta">Live demo</a>
+      <a href="#results">Results</a><a href="#course">Course map</a><a href="#guide">Guide</a><a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Computer Vision 0135326 · Al-Zaytoonah University of Jordan · Dr. Akram Fatayer</p>
+      <h1>A camera that tells you <em>which bin</em> a piece of waste belongs in.</h1>
+      <p class="lead">A complete vision pipeline (Track A, image classification): one photo of a waste item goes in, and a trained
+        convolutional neural network says whether it is cardboard, glass, metal, paper, plastic or general trash — and refuses to
+        decide when it is not sure.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#demo">Try the live demo</a>
+        <a class="btn ghost" href="#guide">How to use this page</a>
+      </div>
+      <p class="byline">Student: <b>Nada Mohammad Kamal Alnajjar</b> (202312960)</p>
+    </div>
+    <div class="kpis" id="kpis" aria-live="polite">
+      <div class="kpi skeleton"></div><div class="kpi skeleton"></div><div class="kpi skeleton"></div><div class="kpi skeleton"></div>
+    </div>
+  </div>
+  <div class="wrap"><div class="status" id="serverStatus">Connecting to the model server…</div></div>
+</section>
+
+<!-- OVERVIEW -->
+<section id="overview" class="band">
+  <div class="wrap">
+    <h2>Overview</h2>
+    <div class="cols-2">
+      <div>
+        <h3>The problem</h3>
+        <p>Sorting recyclables by hand is slow and error-prone, and a recycling stream with the wrong items in it is often rejected.
+          A smart bin with a small camera could open the right compartment automatically.</p>
+        <h3>What this project does</h3>
+        <ul class="ticks">
+          <li>Learns six waste classes from <b>2,527 labelled photos</b> (TrashNet, MIT licence).</li>
+          <li>Uses classical pre-processing from Modules 1–2 (colour conversion, resizing, normalisation, histograms, augmentation).</li>
+          <li>Compares four models: a classical baseline and three CNNs.</li>
+          <li>Evaluates honestly on <b>380 test photos that no model saw during training</b>.</li>
+          <li>Maps each class to a bin, with a 70% confidence rule for "unsure".</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Six classes → four bins</h3>
+        <div class="bins" id="bins"></div>
+        <p class="small muted">The class-to-bin mapping is the project's own example rule for a smart bin, not an official recycling standard.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="lead-s">Every photo — from the dataset or uploaded here — goes through exactly the same steps as in the project notebook.</p>
+    <ol class="pipeline">
+      <li><span class="n">1</span><b>Photo</b><span>JPG / PNG of one item</span><i class="tag doc">Module 1</i></li>
+      <li><span class="n">2</span><b>BGR → RGB</b><span>OpenCV loads BGR; models expect RGB</span><i class="tag doc">Module 1</i></li>
+      <li><span class="n">3</span><b>Resize 256×192</b><span>INTER_AREA, keeps the 4:3 shape</span><i class="tag doc">Module 1</i></li>
+      <li><span class="n">4</span><b>Normalise</b><span>ImageNet mean / std</span><i class="tag doc">Module 1</i></li>
+      <li><span class="n">5</span><b>CNN</b><span>convolutions → features → 6 scores</span><i class="tag doc">Modules 3–4</i></li>
+      <li><span class="n">6</span><b>Softmax</b><span>scores → probabilities</span><i class="tag doc">Module 3</i></li>
+      <li><span class="n">7</span><b>Bin decision</b><span>≥ 70% → open bin, else ask a human</span><i class="tag built">Built on course</i></li>
+    </ol>
+    <div class="cols-3 cards">
+      <article class="card"><h3>Training</h3><p>70% of the photos (1,768). Augmentation — flips, ±15° rotation, small colour jitter — is applied
+        to training photos only. Loss: cross-entropy with class weights, because <i>trash</i> has only 137 photos.</p></article>
+      <article class="card"><h3>Validation</h3><p>15% (379). Used to pick the best epoch, the best model and whether test-time
+        augmentation helps. The final model is chosen here, never on the test set.</p></article>
+      <article class="card"><h3>Test</h3><p>15% (380). Used once, at the end, for the reported accuracy, precision, recall,
+        F1 and confusion matrix. These are the photos offered in the live demo.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section id="demo" class="band demo">
+  <div class="wrap">
+    <h2>Live demo</h2>
+    <p class="lead-s">Every result below is computed <b>now</b> by the saved project model running on this computer — nothing is pre-recorded.</p>
+    <div class="demo-grid">
+      <div class="panel">
+        <div class="step-h"><span class="n">1</span>Choose a photo</div>
+        <div class="tabs" role="tablist">
+          <button role="tab" class="tab active" data-tab="samples" aria-selected="true">Test photos</button>
+          <button role="tab" class="tab" data-tab="upload" aria-selected="false">Upload your own</button>
+        </div>
+        <div id="tab-samples" class="tabpane">
+          <p class="small muted">Photos from the test set: the models never trained on them, and the true class is known, so you can see if the model is right.</p>
+          <div class="chips" id="classFilter"></div>
+          <div class="thumbs" id="thumbs" aria-label="Test photos"></div>
+          <div class="row-between"><button class="btn small ghost" id="moreBtn">Show more</button><span class="small muted" id="thumbCount"></span></div>
+        </div>
+        <div id="tab-upload" class="tabpane" hidden>
+          <label class="drop" id="drop">
+            <input type="file" id="fileInput" accept="image/*">
+            <b>Drop a photo here</b><span>or click to choose · JPG, PNG, WEBP · up to 10 MB</span>
+          </label>
+          <p class="small muted">Best results: one item, plain light background, like the training photos. The photo is processed on
+            this computer only and is not saved.</p>
+        </div>
+        <div class="chosen" id="chosen" hidden><img id="chosenImg" alt="Chosen photo"><div><b id="chosenTitle"></b><span id="chosenSub" class="small muted"></span></div></div>
+
+        <div class="step-h"><span class="n">2</span>Choose a model and a test condition</div>
+        <div class="field"><label for="modelSel">Model</label><select id="modelSel"></select></div>
+        <div class="field"><label for="condSel">Condition <span class="muted">(Module 1 filters)</span></label>
+          <select id="condSel">
+            <option value="none">Original photo</option><option value="blur9">Gaussian blur 9×9</option>
+            <option value="blur21">Gaussian blur 21×21 (strong)</option><option value="dark">Darker (×0.5)</option>
+            <option value="bright">Brighter (+60)</option><option value="gray">Grayscale</option>
+          </select></div>
+
+        <div class="step-h"><span class="n">3</span>Run</div>
+        <div class="actions">
+          <button class="btn primary" id="runBtn" disabled>Classify</button>
+          <button class="btn ghost" id="allBtn" disabled>Compare all 4 models</button>
+        </div>
+      </div>
+
+      <div class="panel result" id="result" aria-live="polite">
+        <div class="empty" id="resultEmpty">
+          <div class="empty-ico" aria-hidden="true"></div>
+          <b>No prediction yet</b><span>Pick a photo on the left and press <i>Classify</i>.</span>
+        </div>
+        <div id="resultBody" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results">
+  <div class="wrap">
+    <h2>Results on the test set</h2>
+    <p class="lead-s">Measured once on the 380 unseen test photos, as printed by the project notebook (<code>executed.ipynb</code>).</p>
+    <div class="cols-2">
+      <div class="panel"><h3>Model comparison</h3><div id="summaryTable" class="table-wrap"></div>
+        <p class="small muted" id="finalNote"></p></div>
+      <div class="panel"><h3>Accuracy at a glance</h3><div id="accBars" class="bars"></div></div>
+    </div>
+    <div class="cols-2">
+      <div class="panel"><h3>Can it run in a smart bin? (CPU, one photo)</h3><div id="deployTable" class="table-wrap"></div></div>
+      <div class="panel"><h3>Robustness of the final model</h3><div id="robustBars" class="bars"></div>
+        <p class="small muted">Test accuracy after applying Module 1 filters to every test photo.</p></div>
+    </div>
+    <h3 class="mt">Figures from the notebook</h3>
+    <div class="gallery" id="gallery"></div>
+  </div>
+</section>
+
+<!-- COURSE MAP -->
+<section id="course" class="band">
+  <div class="wrap">
+    <h2>Course map</h2>
+    <p class="lead-s">What comes from the course, and what goes beyond it.
+      <i class="tag doc">Doctor</i> taught in the course · <i class="tag built">Built on course</i> new, made from taught parts ·
+      <i class="tag extra">Extra</i> not taught.</p>
+    <div class="table-wrap"><table class="map">
+      <thead><tr><th>Part of the project</th><th>Source</th><th>Course link</th></tr></thead>
+      <tbody>
+        <tr><td>BGR→RGB, HSV, histograms, resizing, normalisation</td><td><i class="tag doc">Doctor</i></td><td>Module 1, Lab 1A</td></tr>
+        <tr><td>Canny edge density, Sobel gradients</td><td><i class="tag doc">Doctor</i></td><td>Module 2, Lab 1B</td></tr>
+        <tr><td>HOG features (histograms of gradient directions)</td><td><i class="tag built">Built on course</i></td><td>Sobel + SIFT descriptor cells, Module 2</td></tr>
+        <tr><td>SVM classifier for the baseline</td><td><i class="tag extra">Extra</i></td><td>Compared against the CNNs of Modules 3–4</td></tr>
+        <tr><td>Training loop: zero_grad → forward → loss → backward → step</td><td><i class="tag doc">Doctor</i></td><td>Module 3, Lab 2A</td></tr>
+        <tr><td>SimpleCNN: Conv → BatchNorm → ReLU → MaxPool, dropout</td><td><i class="tag doc">Doctor</i></td><td>Module 4, Lab 2B</td></tr>
+        <tr><td>Adam(W), weight decay, augmentation</td><td><i class="tag doc">Doctor</i></td><td>Module 4 (regularisation)</td></tr>
+        <tr><td>ResNet-18 transfer learning</td><td><i class="tag doc">Doctor</i></td><td>Module 4 (ResNet, transfer learning)</td></tr>
+        <tr><td>MobileNetV3 for a small device</td><td><i class="tag built">Built on course</i></td><td>Same fine-tuning as ResNet; deployment idea of Module 5</td></tr>
+        <tr><td>Accuracy, precision, recall, confusion matrix</td><td><i class="tag doc">Doctor</i></td><td>Project brief, Module 5 metrics</td></tr>
+        <tr><td>Class weights in the loss</td><td><i class="tag extra">Extra</i></td><td>Fixes class imbalance (trash = 137 photos)</td></tr>
+        <tr><td>Test-time augmentation (flip and average)</td><td><i class="tag built">Built on course</i></td><td>Augmentation (Module 4) used at prediction time</td></tr>
+        <tr><td>Grad-CAM heat maps</td><td><i class="tag extra">Extra</i></td><td>Uses backprop gradients (Module 3) and feature maps (Module 4)</td></tr>
+        <tr><td>t-SNE map of features</td><td><i class="tag extra">Extra</i></td><td>Visualises hand-made vs learned features</td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+
+<!-- GUIDE -->
+<section id="guide">
+  <div class="wrap">
+    <h2>Step-by-step guide</h2>
+    <ol class="guide">
+      <li><b>Start the server.</b> Double-click <code>run_demo.bat</code> in <code>project\demo_site</code> (or run
+        <code>python project/demo_site/server.py</code>). The black window must stay open. The green dot at the top of this page shows it is connected.</li>
+      <li><b>Pick a test photo.</b> In <a href="#demo">Live demo</a>, filter by class and click a photo. Its true class is known.</li>
+      <li><b>Press Classify.</b> You get the predicted class, the confidence, all six probabilities, the bin and a Grad-CAM heat map.</li>
+      <li><b>Read the answer.</b> A green "Correct" badge means it matches the true label. Confidence under 70% shows "UNSURE: ask a human".</li>
+      <li><b>Stress-test it.</b> Change the condition to blur, dark or grayscale and press Classify again to see how the answer changes.</li>
+      <li><b>Compare models.</b> "Compare all 4 models" runs the same photo through the SVM baseline and the three CNNs.</li>
+      <li><b>Try a new photo.</b> Use "Upload your own" with a phone photo of one item on a plain background.</li>
+    </ol>
+    <div class="cols-3 cards">
+      <article class="card"><h3>Confidence</h3><p>The largest softmax probability. In testing, correct answers averaged about 98% and wrong
+        answers about 78%, so a low value is a real warning sign.</p></article>
+      <article class="card"><h3>Grad-CAM heat map</h3><p>Red = the pixels that pushed the model towards its answer. A good model looks at
+        the object, not the white background.</p></article>
+      <article class="card"><h3>Unsure</h3><p>Below 70% the smart bin does not guess. On the test set this keeps about 96% of photos and
+        raises accuracy on them.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="band">
+  <div class="wrap">
+    <h2>FAQ and troubleshooting</h2>
+    <div class="faq">
+      <details><summary>Are the predictions real or simulated?</summary><p>Real. The browser sends the photo to <code>server.py</code>, which
+        runs the saved PyTorch model and returns its probabilities. If the server is off, the demo shows an error instead of results.</p></details>
+      <details><summary>Why does an uploaded image get a wrong or "unsure" answer?</summary><p>TrashNet photos show one clean object on a white
+        board. Clutter, several items, dark rooms or unusual backgrounds are outside what the model learned; this is the main limitation of the project.</p></details>
+      <details><summary>Why is MobileNetV3 the final model if ResNet-18 scores higher on the test set?</summary><p>The final model is chosen
+        on the validation set only, to keep the test set honest. MobileNetV3 was best on validation, and it is also 2.6× smaller and about 1.5–1.7× faster on a CPU (timings vary between runs).</p></details>
+      <details><summary>Why does the SVM show no confidence?</summary><p>The SVM was trained without probability calibration, so it gives a
+        class but no probability. It is the classical baseline, not the deployed model.</p></details>
+      <details><summary>The page says "Server not reachable".</summary><p>Start <code>run_demo.bat</code> again and refresh the page. Use the
+        address printed in its window (usually <code>http://127.0.0.1:8000</code> or <code>:8001</code>), not the HTML file directly.</p></details>
+      <details><summary>Upload fails with "not an image".</summary><p>Use JPG, PNG, BMP or WEBP. Phone HEIC photos must be converted to JPG first.</p></details>
+      <details><summary>What are the main limitations?</summary><p>One object per photo, a white background, only 137 <i>trash</i> photos,
+        and confusion between look-alike classes (cardboard/paper, glass/plastic). Strong blur lowers accuracy considerably.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">Computer Vision 0135326 · Al-Zaytoonah University of Jordan · Dataset: TrashNet (Thung &amp; Yang, 2016, MIT licence) ·
+  Pre-trained weights: torchvision (ResNet-18, MobileNetV3-Large)</div></footer>
+
+<div class="lightbox" id="lightbox" hidden><img alt=""><button aria-label="Close">×</button></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

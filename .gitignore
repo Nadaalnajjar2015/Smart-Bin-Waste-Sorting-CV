@@ -1,0 +1,18 @@
+# Only the course project and its generator scripts are tracked
+/*
+!/.gitignore
+!/README.md
+!/.gitattributes
+!/project/
+!/scripts/
+/scripts/*
+!/scripts/build_notebook.py
+!/scripts/build_proposal.py
+!/scripts/build_reports.py
+!/scripts/pdf_common.py
+!/scripts/phase3_story.py
+# dataset is downloaded (TrashNet, MIT licence), not stored
+/project/work/dataset-resized/
+__pycache__/
+*.pyc
+.pytest_cache/

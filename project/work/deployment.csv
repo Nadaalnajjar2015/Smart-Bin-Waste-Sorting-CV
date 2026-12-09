@@ -1,0 +1,4 @@
+model,test accuracy,CPU ms / image,size (MB),parameters
+SimpleCNN (scratch),0.729,18.3,1.6,"390,918"
+ResNet-18 (fine-tuned),0.945,32.7,44.8,"11,179,590"
+MobileNetV3-L (fine-tuned),0.913,21.7,17.0,"4,209,718"

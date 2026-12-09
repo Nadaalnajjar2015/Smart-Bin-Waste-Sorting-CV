@@ -1,0 +1,99 @@
+{
+  "classes": [
+    "cardboard",
+    "glass",
+    "metal",
+    "paper",
+    "plastic",
+    "trash"
+  ],
+  "height": 192,
+  "width": 256,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "final_model": "MobileNetV3-L (fine-tuned)",
+  "conf_threshold": 0.7,
+  "seed": 42,
+  "val_acc": {
+    "HSV+HOG+SVM": 0.7388,
+    "SimpleCNN (scratch)": 0.7388,
+    "SimpleCNN (scratch) + TTA": 0.7388,
+    "ResNet-18 (fine-tuned)": 0.9208,
+    "ResNet-18 (fine-tuned) + TTA": 0.9129,
+    "MobileNetV3-L (fine-tuned)": 0.934,
+    "MobileNetV3-L (fine-tuned) + TTA": 0.9261
+  },
+  "test_summary": [
+    {
+      "model": "HSV+HOG+SVM",
+      "accuracy": 0.734,
+      "macro precision": 0.767,
+      "macro recall": 0.698,
+      "macro F1": 0.72,
+      "parameters": "\u2014"
+    },
+    {
+      "model": "SimpleCNN (scratch)",
+      "accuracy": 0.729,
+      "macro precision": 0.716,
+      "macro recall": 0.749,
+      "macro F1": 0.717,
+      "parameters": "390,918"
+    },
+    {
+      "model": "ResNet-18 (fine-tuned)",
+      "accuracy": 0.945,
+      "macro precision": 0.952,
+      "macro recall": 0.947,
+      "macro F1": 0.949,
+      "parameters": "11,179,590"
+    },
+    {
+      "model": "MobileNetV3-L (fine-tuned)",
+      "accuracy": 0.913,
+      "macro precision": 0.915,
+      "macro recall": 0.907,
+      "macro F1": 0.91,
+      "parameters": "4,209,718"
+    }
+  ],
+  "robustness": {
+    "original": 0.913,
+    "Gaussian blur 9x9": 0.845,
+    "Gaussian blur 21x21": 0.671,
+    "darker (x0.5)": 0.887,
+    "brighter (+60)": 0.903,
+    "grayscale": 0.816
+  },
+  "deployment": [
+    {
+      "model": "SimpleCNN (scratch)",
+      "test accuracy": 0.729,
+      "CPU ms / image": 18.3,
+      "size (MB)": 1.6,
+      "parameters": "390,918"
+    },
+    {
+      "model": "ResNet-18 (fine-tuned)",
+      "test accuracy": 0.945,
+      "CPU ms / image": 32.7,
+      "size (MB)": 44.8,
+      "parameters": "11,179,590"
+    },
+    {
+      "model": "MobileNetV3-L (fine-tuned)",
+      "test accuracy": 0.913,
+      "CPU ms / image": 21.7,
+      "size (MB)": 17.0,
+      "parameters": "4,209,718"
+    }
+  ]
+}
