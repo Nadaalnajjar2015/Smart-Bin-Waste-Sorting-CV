@@ -5,3 +5,4 @@
 *.png binary
 *.jpg binary
 *.ipynb text eol=lf
+*.mp4 binary

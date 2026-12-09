@@ -22,6 +22,7 @@ Four models are compared on the same train/val/test split:
 - `project/phase3/`: final report (PDF)
 - `project/work/`: executed notebook, split file, result tables and saved models
 - `project/demo_site/`: local Flask demo that runs the saved models (`python server.py --open`)
+- `project/video/Smart_Bin_Presentation.mp4`: 5-minute presentation video with captions
 - `project/tests/`: pytest suite and UI checks (`TEST_REPORT.md`)
 - `scripts/`: generator scripts for the notebook and the reports
 
