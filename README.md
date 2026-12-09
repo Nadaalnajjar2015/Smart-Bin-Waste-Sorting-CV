@@ -5,6 +5,11 @@ Track A (image classification): "Build a Vision Pipeline: From Classification to
 
 Student: Nada Mohammad Kamal Alnajjar
 
+## Presentation video
+5-minute presentation with captions:
+[watch on GitHub](https://github.com/Nadaalnajjar2015/Smart-Bin-Waste-Sorting-CV/blob/main/project/video/Smart_Bin_Presentation.mp4)
+· [download MP4](https://github.com/Nadaalnajjar2015/Smart-Bin-Waste-Sorting-CV/raw/main/project/video/Smart_Bin_Presentation.mp4)
+
 ## Task
 Sort photos of waste into 6 classes from TrashNet: cardboard, glass, metal, paper, plastic and trash.
 Four models are compared on the same train/val/test split:
